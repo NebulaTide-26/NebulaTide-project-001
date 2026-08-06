@@ -126,8 +126,8 @@ import customtkinter as ctk
                 图片相对于文字的位置("top"/"left"/"bottom"/"right")
             corner_radius：【int】
                 角半径
-            font：【tuple】
-                元组(font_name, size)，字体字号
+            font：【tuple/ctk.CTkFont】
+                元组 (font_name, size) 或 ctk.CTkFont 实例，描述字体字号等
             hover：【bool】
                 True（默认）/False，启用/禁用悬停效果
             image：【ctk.CTkImage】
@@ -159,8 +159,8 @@ import customtkinter as ctk
                 回调函数，用户手动改变复选框状态时调用
             corner_radius：【int】
                 角半径
-            font：【tuple】
-                元组(font_name, size)，字体字号
+            font：【tuple/ctk.CTkFont】
+                元组 (font_name, size) 或 ctk.CTkFont 实例，描述字体字号等
             hover：【bool】
                 True（默认）/False，启用/禁用悬停效果
             master：【容器对象】
@@ -202,10 +202,10 @@ import customtkinter as ctk
                 回调函数，用户手动从下拉列表中选择一项时调用
             corner_radius：【int】
                 角半径
-            dropdown_font：【tuple】
-                元组(font_name, size)，下拉菜单选项列表字体字号
-            font：【tuple】
-                元组(font_name, size)，输入框区域字体字号
+            dropdown_font：【tuple/ctk.CTkFont】
+                元组 (font_name, size) 或 ctk.CTkFont 实例，描述下拉菜单选项列表字体字号等
+            font：【tuple/ctk.CTkFont】
+                元组 (font_name, size) 或 ctk.CTkFont 实例，描述字体字号等
             hover：【bool】
                 True（默认）/False，启用/禁用悬停效果
             justify：【str】
@@ -241,8 +241,8 @@ import customtkinter as ctk
                 边框宽度
             corner_radius：【int】
                 角半径
-            font：【tuple】
-                元组(font_name, size)，字体字号
+            font：【tuple/ctk.CTkFont】
+                元组 (font_name, size) 或 ctk.CTkFont 实例，描述字体字号等
             master：【容器对象】
                 父容器
             placeholder_text：【str】
@@ -270,7 +270,7 @@ import customtkinter as ctk
         7. x.select_range(start_index, end_index)：选中从 start 到 end 之间的文本（不包含 end）
            x.select_clear()：取消选中
         8. 暂缓学习：x.index(index)、x.xview_scroll(number, what)
-        注：常用index参数：tk.END（末尾）、tk.INSERT（当前光标位置）、tk.SEL_FIRST和tk.SEL_LAST（当前选中文本的起点和终点）
+        注：常用 index 参数：tk.END（末尾）、tk.INSERT（当前光标位置）、tk.SEL_FIRST和tk.SEL_LAST（当前选中文本的起点和终点）
                             "insert-1c"（光标前一个字符）
 
     9. ctk.CTkFrame：容器框架，用来承载其他控件
@@ -293,8 +293,8 @@ import customtkinter as ctk
                 图片相对于文字的位置("top"/"left"/"bottom"/"right")
             corner_radius：【int】
                 角半径
-            font：【tuple】
-                元组(font_name, size)，字体字号
+            font：【tuple/ctk.CTkFont】
+                元组 (font_name, size) 或 ctk.CTkFont 实例，描述字体字号等
             justify：【str】
                 控制多行文本时的对齐方式（"left"/"center"（默认）/"right"）
             master：【容器对象】
@@ -357,8 +357,8 @@ import customtkinter as ctk
                 回调函数，用户手动改变选中项时调用
             corner_radius：【int】
                 角半径
-            font：【tuple】
-                元组(font_name, size)，字体字号
+            font：【tuple/ctk.CTkFont】
+                元组 (font_name, size) 或 ctk.CTkFont 实例，描述字体字号等
             hover：【bool】
                 True（默认）/False，启用/禁用悬停效果
             master：【容器对象】
@@ -400,7 +400,7 @@ import customtkinter as ctk
                 角半径
             label_anchor：【str】
                 标题标签文本的对齐方式（"n"/"ne"/"e"/"se"/"s"/"sw"/"w"/"nw"/"center"（居中，默认））
-            label_font：【tuple】
+            label_font：【tuple/ctk.CTkFont】
                 标题标签的字体字号
             label_text：【str】
                 标题标签的内容
@@ -420,26 +420,50 @@ import customtkinter as ctk
                 scrollbar_fg_color：滚动条滑轨颜色
 
     15. ctk.CTkScrollbar：独立的滚动条（很少用）
-        暂略
-        
+        1. 实例化：x = ctk.CTkScrollbar(master, ...)
+            border_spacing：
+                滚动条滑块与滑槽的间距
+            command：【function】
+                回调函数，用户拖拽滚动条时调用
+            corner_radius：【int】
+                角半径
+            hover：【bool】
+                True（默认）/False，启用/禁用悬停效果
+            master：【容器对象】
+                父容器
+            minimum_pixel_length：
+                滚动条滑块最小长度
+            orientation：【str】
+                滚动条方向（"horizontal"/"vertical"（默认），对应水平/垂直）
+            width、height：【int】
+                宽、高
+            颜色：【str/tuple】颜色名称/16进制字符串/元组(浅模式, 深模式)
+                button_color：滚动条滑块颜色
+                button_hover_color：鼠标悬停时，滚动条滑块颜色
+                fg_color：底色（也可是透明"transparent"）
+        2. x.get()：返回元组 (start_value, end_value)
+            start_value：滑块顶部/左侧位置占整个滑槽的比例
+            end_value：滑块底部/右侧位置占整个滑槽的比例
+        3. x.set(start_value, end_value)：编程移动滚动条滑块
+    
     16. ctk.CTkSegmentedButton：分段按钮（水平的）
         1. 实例化：x = ctk.CTkSegmentedButton(master, ...)
             border_width：【int】
                 边框线条宽度
             command：【function】
-                回调函数，用户手动改变选中项时调用
+                回调函数，用户手动改变选中项时调用（将当前选中的按钮的值作为参数传递）
             corner_radius：【int】
                 角半径
             dynamic_resizing：【bool】
                 是否自动调整每个按钮的宽度（若False的，将通过 width 自动分配每个按钮的宽度，文本过长将显示不全）
-            font：【tuple】
-                元组(font_name, size)，字体字号
+            font：【tuple/ctk.CTkFont】
+                元组 (font_name, size) 或 ctk.CTkFont 实例，描述字体字号等
             master：【容器对象】
                 父容器
             state：【str】
                 状态（"normal"/"disabled"）
             values：【list】（字符串列表）
-                当前按钮被选中时，将variable设为此值
+                按钮文本；当前按钮被选中时，将variable设为此值
             variable：【tk.StringVar】
                 存储当前选中的按钮的值
             width、height：【int】
@@ -504,8 +528,8 @@ import customtkinter as ctk
                 回调函数，用户手动改变开关状态时调用
             corner_radius：【int】
                 角半径
-            font：【tuple】
-                元组(font_name, size)，字体字号
+            font：【tuple/ctk.CTkFont】
+                元组 (font_name, size) 或 ctk.CTkFont 实例，描述字体字号等
             master：【容器对象】
                 父容器
             offvalue：【str/int/float/bool】（与variable对应）
@@ -585,8 +609,8 @@ import customtkinter as ctk
                 边框宽度
             corner_radius：【int】
                 角半径
-            font：【tuple】
-                元组(font_name, size)，字体字号
+            font：【tuple/ctk.CTkFont】
+                元组 (font_name, size) 或 ctk.CTkFont 实例，描述字体字号等
             master：【容器对象】
                 父容器
             state：【str】
@@ -596,45 +620,68 @@ import customtkinter as ctk
             wrap：【str】
                 显示时的换行方式
                 "word"：在单词的边界处换行
-                "char"：可以截断单词
+                "char"（默认）：可以截断单词
                 "none"：不换行
             颜色：【颜色名称/16进制字符串/元组(浅模式, 深模式)】
                 border_color：边框颜色
                 fg_color：底色（也可是透明"transparent"）
-                scrollbar_button_color：滑动条颜色
+                scrollbar_button_color：滚动条滑块颜色
                 scrollbar_button_hover_color：鼠标悬停时，滑动条颜色
                 text_color：文本颜色
         2. x.insert(index, text, tags=None)：在 index 位置之前插入字符串 string
             index：【str】
                 这里不是数字，而是"x.y"的形式，代表第x行第y索引之前
+                注：常用index参数：tk.END（末尾）、tk.INSERT（当前光标位置）、tk.SEL_FIRST和tk.SEL_LAST（当前选中文本的起点和终点）
+                    "insert-1c"（光标前一个字符）
             tags：【tuple】
                 标签，如("red_text",)
+                （每个 str 是一个标签，多个标签的样式叠加生效）
         3. x.tag_config(tags, ...)：配置标签样式
+            bgstipple：【str】
+                背景位图（很少用）
             foreground、background：【str/tuple】
                 文字、背景的颜色
-            font：
-                字体样式，同CTkTextbox
-            underline：【bool】
-                下划线
-            overstrike：【bool】
-                删除线
             justify：【str】
                 对齐方式（"left"（默认）/"center"/"right"）
-            offset：【int】
-                向上/下偏移（对应正/负数）
             lmargin1：【int】
                 首行缩进值
             lmargin2：【int】
                 其余行缩进值
+            offset：【int】
+                向上/下偏移（对应正/负数）
+            overstrike：【bool】
+                删除线
+            underline：【bool】
+                下划线
             wrap：
                 换行方式，同CTkTextbox
-            bgstipple：【str】
-                背景位图（很少用）
            x.tag_bind(tags, sequence, function)：给标签绑定事件
         4. x.delete(index1, index2)：删除从 first 到 last（不含）之前的字符
             （若不写last，默认为None，仅删除first位置字符）
         5. x.get(index1, index2=None)：【str】返回从 index1 到 index2（不含）之前的文本内容
         6. x.focus_set()：让这个输入框获得键盘焦点（闪烁光标）
+    
+    21. ctk.CTkFont：文本格式
+        1. 实例化：x = ctk.CTkFont(...)
+            family：【str】
+                字体名称
+            size：【int】
+                字体大小
+            weight：【str】
+                字体粗细（"normal"/"bold"，对应常规/加粗）
+            slant：【str】
+                字体倾斜（"roman"/"italic"，对应常规/斜体）
+                    ：【bool】
+                有无下划线
+            overstrike：【bool】
+                有无删除线
+        2. x.measure(text)：
+                返回当前字体格式下，字符串text将占多少像素长度
+        3. x.metrics(option)：返回当前字体的性能数据
+            "ascent"：从基线到字符可能最高点的像素数
+            "descent"：从基线到字符可能最低点的像素数
+            "linespace"：行高，通常等于 "ascent""descent" 之和
+            "fixed"：是否为等宽字体（对应 1/0）
 
 2. 全局设定：
     1. 外观模式：system（默认）、light、dark
@@ -666,14 +713,16 @@ import customtkinter as ctk
         sticky：【str】
             对齐方式（空串（默认）/"n"/"s"/"w"/"e"/"ns"/"we"/"nsew"，对应在网格里居中/上/下/左/右/上下填满/左右填满/填满）
         注：
-            1. 若要某一行/列随窗口拉伸，需要配置父容器的“权重”：
-                root.grid_rowconfigure(t, weight=1)：让第 t 行可伸缩
-                root.grid_columnconfigure(t, weight=1)：让第 t 列可伸缩
+            1. 若要某一行/列随窗口拉伸，需要配置父容器的“权重”：（root 为控件所在窗口）
+                root.grid_rowconfigure(t, weight=1, minsize=50)：
+                    第 t 行，weight>0 时参与空间分配，minsize 为最小大小
+                root.grid_columnconfigure(t, weight=1)：同上
+                注：有多段空白时，按照权重成比例分配
             2. 在同一父容器中，pack和grid不可同时混用
     3. x0.place(...)：绝对定位
         anchor：【str】
             定位锚点，决定坐标是控件的哪个点
-            （"center"/"n"/"nw"（默认）/"w"/"sw"/"s"/"se"/"e"/"ne"，对应中心/北/西北/西/西南/南/东南/东/东北）
+            （"center"/"n"/"nw"（默认）/"w"/"sw"/"s"/"se"/"e"/"ne"，对应中心/上/左上/左/左下/下/右下/右/右上）
         relx、rely：
             相对于父容器尺寸的比例位置
         x、y：【int】
@@ -748,7 +797,7 @@ import customtkinter as ctk
         3. x.create_text(x, y, ...)：在指定位置显示文本（返回一个唯一整数ID）
             anchor：【str】
                 定位锚点，决定坐标 (x,y) 代表文字的哪个位置
-                （"center"/"n"/"nw"（默认）/"w"/"sw"/"s"/"se"/"e"/"ne"，对应中心/北/西北/西/西南/南/东南/东/东北）
+                （"center"/"n"/"nw"（默认）/"w"/"sw"/"s"/"se"/"e"/"ne"，对应中心/上/左上/左/左下/下/右下/右/右上）
             fill：【str】颜色名称/16进制字符串
                 颜色
             font：【tuple】
@@ -762,6 +811,14 @@ import customtkinter as ctk
         4. x.create_image(x, y, ...)：在指定位置显示图片（返回一个唯一整数ID）
             image：【tk.PhotoImage/tk.BitmapImage】
                 图片（tk 不支持的图片类型可以通过PIL库的 Image、ImageTk 方法转成 tk.PhotoImage）
+        5. x.create_window(x, y, ...)：在指定位置插入控件
+            window：控件，必须和画布在同一个窗口中
+            anchor：【str】
+                定位锚点，决定坐标 (x,y) 代表文字的哪个位置
+                （"center"/"n"/"nw"（默认）/"w"/"sw"/"s"/"se"/"e"/"ne"，对应中心/上/左上/左/左下/下/右下/右/右上）
+            state：【str】
+                控件状态（tk.NORMAL/tk.DISABLED/tk.HIDDEN，对应正常/禁用/隐藏）
+            其他：width, height, tags, ...
         5. 操作画布对象：
             1. x.move(id, delta_x, delta_y)：对象位移
             2. x.coords(id, new_coords)：获取位置/移到新位置
