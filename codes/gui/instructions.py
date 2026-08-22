@@ -1,5 +1,6 @@
 """
-继承 ctk.CTkToplevel 类，仅在点击"开始前请点击此处详细阅读程序说明"时被调用
+继承 ctk.CTkToplevel 类，
+仅在点击"开始前请点击此处详细阅读程序说明"时被调用
 """
 
 import tkinter as tk
@@ -9,49 +10,61 @@ file = open("codes/gui/instructions.txt", "r", encoding="utf-8")
 
 class NewWindow(ctk.CTkToplevel):
     # self 代表 新建窗口
-    def __init__(self,  *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, *args, fg_color = "#EFE9D3", **kwargs):
+        super().__init__(*args, fg_color = fg_color, **kwargs)
         
+        # 属性
+        self.Font_Button_1 = ctk.CTkFont(
+            family="Roboto",
+            weight="bold",
+            size=15
+        )
         
+        # 窗口动作
+        self.title("程序说明书")
         self.state("zoomed")
         self.after(10, lambda: self.focus_set())
-        self.grid_rowconfigure(0, minsize=20)
-        self.grid_columnconfigure(0, minsize=20)
-        self.grid_rowconfigure(1, weight=1)
-        self.grid_columnconfigure(1, weight=1)
-        self.grab_set()
         self.set_ui()
+        self.Textbox_instructions.configure(state="disabled")  # 禁止用户修改文本内容
         
         # 设定ESC退出
         self.bind("<Escape>", self.close, "+")
         
     def set_ui(self):
+        """配置程序说明窗口的各种控件"""
+        # 布局
+        self.grid_rowconfigure(0, minsize=20)
+        self.grid_columnconfigure(0, minsize=20)
+        self.grid_columnconfigure(2, minsize=20)
+        self.grid_rowconfigure(1, weight=1)
+        self.grid_columnconfigure(1, weight=1)
+        
         # CTkTextbox：instructions
-        self.textbox_instructions = ctk.CTkTextbox(
+        self.Textbox_instructions = ctk.CTkTextbox(
             self
         )
-        # self.textbox_instructions.insert(
-        #     "0.0", 
-        #     text=filetext
-        # )
-        self.file_insert(self.textbox_instructions, file)
-        self.textbox_instructions.grid(
+        self.file_insert(self.Textbox_instructions, file)
+        self.Textbox_instructions.grid(
             row=1, column=1,
             sticky="nsew"
         )
         
         # Button：“确认”
-        self.button_yes = ctk.CTkButton(
+        self.Button_yes = ctk.CTkButton(
             self,
             text="确认",
+            font=self.Font_Button_1,
+            fg_color="#007AFF",
+            hover_color="#0062CA",
+            height=35
         )
-        self.button_yes.bind(
-            "<Button-1>",
+        self.Button_yes.bind(
+            "<ButtonRelease-1>",
             self.close,
             "+"
         )
-        self.button_yes.grid(
-            row=3, column=1,
+        self.Button_yes.grid(
+            row=2, column=1,
             sticky="s",
             pady = 30
         )
@@ -129,8 +142,3 @@ class NewWindow(ctk.CTkToplevel):
             else:  # 是str
                 return args
 
-
-
-
-if __name__ == "__main__":
-    main()
