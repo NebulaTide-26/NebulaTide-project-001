@@ -106,7 +106,6 @@ def main():
 def tempfunction():
     """测试专用，手动配置初始状态的 config.json 文件"""
     config = {"version":[1, 0, 0], 
-              "place0":{"x0":0, "y0":0, "x1":0, "y1":0},
               "game":{
                   "crop":{
                       "ordinary":{

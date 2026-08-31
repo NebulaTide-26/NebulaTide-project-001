@@ -7,17 +7,30 @@ subprocess库 和 pure-python-adb库（ppadb） 都可行，在此我们采用�
 import subprocess
 from ppadb.client import Client as AdbClient
 
-# 导入该模块时自动启动 adb.exe
-subprocess.run(
-    ["codes\\core\\adb\\adb.exe", "start-server"],
-    capture_output=False,
-    check=True  # 若启动失败，python 程序将报错退出
-)
+CLIENT = None
+CLIENT_ready = False
 
-def device_link() -> AdbClient:
-    """链接安卓手机，返回第一个设备对象"""
-    client = AdbClient(host="127.0.0.1", port=5037)
-    return client.devices()[0]
+def device_link():
+    """
+    链接安卓手机，返回第一个设备对象
+    若未连接任何设备，将返回 None
+    """
+    global CLIENT
+    global CLIENT_ready
+    if CLIENT_ready == False:
+        subprocess.run(
+            ["codes\\core\\adb\\adb.exe", "start-server"],
+            capture_output=True,
+            check=True  # 若启动失败，python 程序将报错退出
+        )
+        CLIENT = AdbClient(host="127.0.0.1", port=5037)
+        CLIENT_ready = True
+        
+    devices = CLIENT.devices()
+    if not devices:  # 空列表
+        return None
+    else:
+        return devices[0]
 
 def device_tap(device, x:int, y:int) -> None:
     """点击设备 device 的 (x, y) 处"""
@@ -40,6 +53,13 @@ def device_get_resolution(device) -> tuple[int, int]:
     x = x.split("x")  # [a, b] 形式
     return (int(x[0]), int(x[1]))
 
+def device_screenshot(device):
+    """截屏，并返回 PNG 字节流（可直接保存为 .png 文件）"""
+    return device.screencap()
+
+def device_input_text(device, text: str) -> None:
+    """向设备输入字符串（仅支持 ASCII 字符！！！）"""
+    device.shell(f"input text '{text}'")
 
 
 
@@ -55,7 +75,7 @@ def main():
     print(
         device_get_resolution(device)
     )
-    device_tap(device, 500, 1200)
+    device_input_text(device, "shit")
 
 
 

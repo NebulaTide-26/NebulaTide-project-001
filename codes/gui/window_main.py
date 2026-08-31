@@ -7,11 +7,12 @@ import tkinter as tk
 import customtkinter as ctk
 from datetime import datetime
 
-from . import place_selector as selector
+# from . import place_selector as selector
 from . import instructions as inst
 from . import parameter_settings as pst
 from ..core import engine as eng
-
+from ..core import interaction as adb
+from ..core import recognition as cv
 
 
 def cm_to_px(cm, dpi):
@@ -72,6 +73,11 @@ class MainWindow(ctk.CTk):
             weight="bold",
             size=15,
         )
+        self.state_dict = {  # 状态中枢
+            "engine":False,
+            "settings":False,
+            "device":False
+        }
         
         # 窗口动作
         self.title(f"自动化脚本 v{self.version[0]}.{self.version[1]}.{self.version[2]}")
@@ -136,8 +142,10 @@ class MainWindow(ctk.CTk):
         )
 # endregion
 
-        # step1文本、按钮“截取投屏区域”、参数显示
+        # step1文本、按钮“点击重新检测连接状态”、参数显示
 # region
+        
+        
         self.Frame_step1 = ctk.CTkFrame(
             self,
             fg_color="transparent",
@@ -146,36 +154,38 @@ class MainWindow(ctk.CTk):
         
         self.Frame_step1_Label_1 = ctk.CTkLabel(
             self.Frame_step1,
-            text="Step 1：确认手机投屏区域位置"
+            text="Step 1：确认手机连接状态"
         )
         self.Frame_step1_Label_1.grid(
             row=0, column=0,
             sticky="w"
         )
         
-        self.Frame_step1_Button_getplace = ctk.CTkButton(
+        self.Frame_step1_Button_getDevice = ctk.CTkButton(
             self.Frame_step1,
             width=1, height=30,
-            text="点击截取投屏区域",
+            text="点击重新检测连接状态",
             fg_color="#007AFF",
             hover_color="#0062CA",
             font=self.font_Button_1,
-            command=self.Frame_step1_Button_getplace_window
+            command=self.Frame_step1_Button_getDevice_check
         )
-        self.Frame_step1_Button_getplace.grid(
+        self.Frame_step1_Button_getDevice.grid(
             row=0, column=1,
             sticky="w",
             padx=10
         )
         
-        self.Frame_step1_Label_place_StringVar = tk.StringVar(
-            value=f"左上角：({self.config["place0"]["x0"]},{self.config["place0"]["y0"]}) 右下角：({self.config["place0"]["x1"]},{self.config["place0"]["y1"]})"
+        self.Frame_step1_Label_device_StringVar = tk.StringVar(
+            value="未连接到设备!!!"
         )
-        self.Frame_step1_Label_place = ctk.CTkLabel(
+        self.device = None
+        self.Frame_step1_Label_device = ctk.CTkLabel(
             self.Frame_step1,
-            textvariable=self.Frame_step1_Label_place_StringVar
+            textvariable=self.Frame_step1_Label_device_StringVar,
+            justify="left"
         )
-        self.Frame_step1_Label_place.grid(
+        self.Frame_step1_Label_device.grid(
             row=0, column=2,
             sticky="w"
         )
@@ -212,7 +222,6 @@ class MainWindow(ctk.CTk):
             font=self.font_Button_1,
             command=self.Frame_step2_Button_settings_window
         )
-        self.Frame_step2_Button_settings_state = False  # 未创建窗口
         self.Frame_step2_Button_settings.grid(
             row=0, column=1,
             sticky="w",
@@ -254,7 +263,6 @@ class MainWindow(ctk.CTk):
             font=self.font_Button_1,
             command=self.Frame_step3_Button_start_control  # 会自动根据当前按钮状态判断该开始还是结束
         )
-        self.Frame_step3_Button_start_state = False  # 未启动引擎
         self.Frame_step3_Button_start.grid(
             row=0, column=1,
             sticky="w",
@@ -351,6 +359,9 @@ class MainWindow(ctk.CTk):
             row=1, column=0,
             sticky="nsew"
         )
+        self.Frame_log_Textbox.tag_config("red", foreground="red")
+        self.Frame_log_Textbox.tag_config("green", foreground="green")
+        self.Frame_log_Textbox.tag_config("blue", foreground="blue")
         
         self.Frame_log_add("🚀 程序启动")
         
@@ -394,22 +405,35 @@ class MainWindow(ctk.CTk):
 
 
     # step1
-    def Frame_step1_Button_getplace_window(self):
-        """框选手机投屏位置，修改place0"""
-        # 创建框选遮罩，不隐藏主窗口
-        self.window_mask = selector.NewWindow(self, self.config["place0"])
+    def Frame_step1_Button_getDevice_check(self):
+        """重新尝试连接手机"""
+        self.device = adb.device_link()
+        if self.device == None:
+            self.Frame_step1_Label_device_StringVar.set("未连接到设备")
+            self.Frame_log_add("❌ 未检测到手机设备，连接失败。请检查 USB 连接是否允许“传输文件”、“调试设备”", "red")
+            self.state_dict["device"] = False
+        else:
+            self.resolution = adb.device_get_resolution(self.device)
+            self.Frame_step1_Label_device_StringVar.set(
+                f"已连接设备：\n{self.device.serial} ({self.resolution[0]}x{self.resolution[1]})"
+            )
+            self.Frame_log_add(f"✅ 设备连接成功：{self.device.serial} ({self.resolution[0]}x{self.resolution[1]})", "green")
+            self.state_dict["device"] = True
+            
+        # # 创建框选遮罩，不隐藏主窗口
+        # self.window_mask = selector.NewWindow(self, self.config["place0"])
         
-        # 等遮罩窗口关闭后，尝试读取其属性
-        self.wait_window(self.window_mask)
-        if self.window_mask.return_x0 != -1:
-            self.config["place0"] = {
-                "x0":self.window_mask.return_x0,
-                "y0":self.window_mask.return_y0,
-                "x1":self.window_mask.return_x1,
-                "y1":self.window_mask.return_y1
-            }
-        self.Frame_step1_Label_place_StringVar.set(f"左上角：({self.config["place0"]["x0"]},{self.config["place0"]["y0"]}) 右下角：({self.config["place0"]["x1"]},{self.config["place0"]["y1"]})")
-        self.Frame_log_add(f"⚙️ 投屏位置框选成功，当前投屏坐标为：({self.config["place0"]["x0"]},{self.config["place0"]["y0"]}) - ({self.config["place0"]["x1"]},{self.config["place0"]["y1"]})")
+        # # 等遮罩窗口关闭后，尝试读取其属性
+        # self.wait_window(self.window_mask)
+        # if self.window_mask.return_x0 != -1:
+        #     self.config["place0"] = {
+        #         "x0":self.window_mask.return_x0,
+        #         "y0":self.window_mask.return_y0,
+        #         "x1":self.window_mask.return_x1,
+        #         "y1":self.window_mask.return_y1
+        #     }
+        # self.Frame_step1_Label_device_StringVar.set(f"左上角：({self.config["place0"]["x0"]},{self.config["place0"]["y0"]}) 右下角：({self.config["place0"]["x1"]},{self.config["place0"]["y1"]})")
+        # self.Frame_log_add(f"⚙️ 投屏位置框选成功，当前投屏坐标为：({self.config["place0"]["x0"]},{self.config["place0"]["y0"]}) - ({self.config["place0"]["x1"]},{self.config["place0"]["y1"]})")
 
 
     # step2
@@ -418,15 +442,18 @@ class MainWindow(ctk.CTk):
         创建程序参数窗口，
         同时对“窗口关闭前再次试图打开”作出处理
         """
-        if self.Frame_step2_Button_settings_state == False:
+        if self.state_dict["settings"] == False:
+            if self.state_dict["engine"] == True:
+                self.Frame_log_add("❌️ 程序参数配置失败：请先停止自动化引擎运行", "red")
+                return
             self.window_settings = pst.NewWindow(self, self.config["game"])
-            self.Frame_step2_Button_settings_state = True
+            self.state_dict["settings"] = True
             self.after(10, lambda: self.window_settings.lift())
             
             # 等参数配置窗口关闭
             self.wait_window(self.window_settings)
             self.Frame_log_add(f"⚙️ 程序参数配置已保存")
-            self.Frame_step2_Button_settings_state = False
+            self.state_dict["settings"] = False
         else:
             self.window_settings.deiconify()  # 逆最小化
             self.window_settings.lift()  # 一次性置顶
@@ -434,16 +461,27 @@ class MainWindow(ctk.CTk):
 
     # step3
     def Frame_step3_Button_start_control(self):
-        if self.Frame_step3_Button_start_state == False:
-            self.Frame_step3_Button_start_state = True
+        """相应 step3 按钮，控制引擎启停"""
+        if self.state_dict["engine"] == False:
+            if self.state_dict["settings"] == True:
+                self.Frame_log_add("❌️ 自动化引擎启动失败：请先关闭运行参数配置窗口", "red")
+                return
+            elif self.state_dict["device"] == False:
+                self.Frame_log_add("❌️ 自动化引擎启动失败：未连接到手机设备，请再次检查 Step 1", "red")
+                return
+            elif self.Frame_step3_Button_start.cget("fg_color") == "black":
+                return
+            self.state_dict["engine"] = True
             self.engine = eng.Engine(
                 self.config,
+                self.resolution,
                 self.engine_callback_transfer
             )
             self.engine.start()
         else:
+            if self.Frame_step3_Button_start.cget("fg_color") == "black":
+                return
             self.engine.stop()
-            self.Frame_step3_Button_start_state = False
             
     def Frame_step3_Button_start_turn_green(self):
         self.Frame_step3_Button_start.configure(
@@ -459,15 +497,22 @@ class MainWindow(ctk.CTk):
         )
         self.Frame_step3_Button_start_text.set("点击停止运行")
     
+    def Frame_step3_Button_start_turn_grey(self):
+        self.Frame_step3_Button_start.configure(
+            fg_color="black",
+            hover_color="black"
+        )
+        self.Frame_step3_Button_start_text.set("正在处理中...")
+    
     
     # step3-引擎
-    def engine_callback_transfer(self, message_type, args):
+    def engine_callback_transfer(self, message_type: str, args):
         """
-        供子线程调用的通讯函数（在子线程运行）
-        type：字符串，代表通讯类型
+        供子线程调用的通讯函数（在子线程运行）\n
+        message_type：字符串，代表通讯类型\n
             1. "control"：
                 根据引擎状况转换来控制按钮样式
-                对应args：True/False，代表调整为 已启动/未启动
+                对应args：-1/0/1，代表调整为处理中/未启动/已启动
             2. "log"：
                 向控制窗口传递信息，打印在实时日志区
                 对应args：
@@ -477,17 +522,20 @@ class MainWindow(ctk.CTk):
         # 通过 after 方法，把来自子线程的任务插入主线程的任务链中
         self.after(0, self.engine_callback, message_type, args)
     
-    def engine_callback(self, message_type, args):
+    def engine_callback(self, message_type: str, args):
         """实际处理来自子线程的请求（在主线程运行）"""
         if message_type == "control":
-            if args == True:
+            if args == 1:
                 self.Frame_step3_Button_start_turn_red()
                 self.Frame_log_add("🚀 自动化引擎启动")
                 self.Frame_live_status_Label_text_change_set("自动化引擎运行中", True)
-            else:
+            elif args == 0:
                 self.Frame_step3_Button_start_turn_green()
                 self.Frame_log_add("🚀 自动化引擎终止")
                 self.Frame_live_status_Label_text_change_set("自动化引擎停止运行", False)
+                self.state_dict["engine"] = False  # 待引擎全部结算完毕后，再更改状态
+            elif args == -1:
+                self.Frame_step3_Button_start_turn_grey()
         
         elif message_type == "log":
             self.Frame_log_add(args)
@@ -524,12 +572,13 @@ class MainWindow(ctk.CTk):
     
         
     # 运行日志
-    def Frame_log_add(self, str_event):
+    def Frame_log_add(self, str_event: str, tag: str = None):
         """在日志区添加事件（会自动读取并添加时间戳）"""
         t = datetime.now()
-        str_t = t.strftime("[%Y-%m-%d %H:%M:%S.%f]")
+        str_t = t.strftime("[%Y-%m-%d %H:%M:%S.%f] ")
         self.Frame_log_Textbox.configure(state="normal")
-        self.Frame_log_Textbox.insert(tk.END, f"{str_t} {str_event}\n")
+        self.Frame_log_Textbox.insert(tk.END, str_t)
+        self.Frame_log_Textbox.insert(tk.END, f"{str_event}\n", tag)
         self.Frame_log_Textbox.see("end")
         self.Frame_log_Textbox.configure(state="disabled")
 

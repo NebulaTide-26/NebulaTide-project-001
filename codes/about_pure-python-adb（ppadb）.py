@@ -14,10 +14,10 @@ from ppadb.client import Client as AdbClient
     1. 实例化：client（客户端） = AdbClient(host=, port=)
         连接本机的 ADB 服务端（默认端口为 5037）：
         host：【str】
-
+            ADB 服务端所监听的 ip 地址（默认 "127.0.0.1"）
         port：【int】
-
-    2. client.devices()：获取已连接的设备列表
+            ADB 服务端所监听的 端口（默认5037）
+    2. client.devices()：获取已连接的设备列表（所有的 device对象）
         返回值：无设备时返回空列表
     3. device.shell(command)：执行 shell 命令
         返回值：命令的输出（str）
@@ -49,6 +49,8 @@ from ppadb.client import Client as AdbClient
                             82  菜单键
     4. device.screencap()：截屏
         返回值：PNG 字节流（可直接保存为 .png 文件，注意以 "wb" 方式打开文件）
+    5. device.serial：属性，设备的序列号
+    
 2. subprocess 部分函数：
     1. subprocess.run(t, ...)：启动 adb 服务端
         t：【list】
