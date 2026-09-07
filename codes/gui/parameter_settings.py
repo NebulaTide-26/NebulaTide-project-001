@@ -717,7 +717,6 @@ class NewWindow(ctk.CTkToplevel):
         for dict0 in self.Tabview_0_Frame_others_breeding_Frame_2_all:
             name = dict0["place"]
             name = name.cget("text").strip("：")  # str
-            print(name)
             for dict1 in dict0["products"]:
                 subname = dict1["name"]
                 min_0 = dict1["Entry_min"]
@@ -726,7 +725,6 @@ class NewWindow(ctk.CTkToplevel):
                 subname = subname.cget("text").strip("≤")  # str
                 min = min_0.get()  # str
                 max = max_0.get()  # str
-                print("    ", subname)
                 min, max = self.check_value(min, max, 0)
                 if min == "error" or max == "error":
                     return 0
@@ -740,8 +738,6 @@ class NewWindow(ctk.CTkToplevel):
                     print_error(3, 0, self)
                     return 0
                 self.game["others"]["养殖类"][name][subname] = [min, max]  # 修改实际参数
-
-        print(self.game["others"]["养殖类"])
         
         return 1
 

@@ -34,7 +34,7 @@ def cm_to_px(cm, dpi):
 
 浅蓝标签颜色：#EDF3FE（deepseek同款配色）
 浅蓝标签边框颜色：#3964FE（deepseek同款配色）
-
+《
 新窗口游戏同款底色：#EFE9D3
 
 日志图标：🚀 ⚙️
@@ -472,10 +472,12 @@ class MainWindow(ctk.CTk):
             elif self.Frame_step3_Button_start.cget("fg_color") == "black":
                 return
             self.state_dict["engine"] = True
+            # 启动引擎！
             self.engine = eng.Engine(
+                self.engine_callback_transfer,
                 self.config,
-                self.resolution,
-                self.engine_callback_transfer
+                self.device,
+                self.resolution
             )
             self.engine.start()
         else:
@@ -506,25 +508,33 @@ class MainWindow(ctk.CTk):
     
     
     # step3-引擎
-    def engine_callback_transfer(self, message_type: str, args):
+    def engine_callback_transfer(self, message_type: str, *args):
         """
         供子线程调用的通讯函数（在子线程运行）\n
         message_type：字符串，代表通讯类型\n
             1. "control"：
                 根据引擎状况转换来控制按钮样式
-                对应args：-1/0/1，代表调整为处理中/未启动/已启动
+                对应args：【int】
+                    -1/0/1，代表调整为处理中/未启动/已启动
             2. "log"：
                 向控制窗口传递信息，打印在实时日志区
-                对应args：
-            3. 
+                对应args：【str】
+                    信息字符串
+            3. "live_status"：
+                更改“实时运行状态”
+                对应args：【tuple】
+                    (状态文本, 是否开启 . 动画)
+                    （文本填 -1 时仅更改动画状态；动画填 bool）
+
         args：参数，与 type 对应进行解释
         """
         # 通过 after 方法，把来自子线程的任务插入主线程的任务链中
-        self.after(0, self.engine_callback, message_type, args)
+        self.after(0, self.engine_callback, message_type, *args)
     
-    def engine_callback(self, message_type: str, args):
+    def engine_callback(self, message_type: str, *args):
         """实际处理来自子线程的请求（在主线程运行）"""
         if message_type == "control":
+            args = args[0]
             if args == 1:
                 self.Frame_step3_Button_start_turn_red()
                 self.Frame_log_add("🚀 自动化引擎启动")
@@ -538,8 +548,10 @@ class MainWindow(ctk.CTk):
                 self.Frame_step3_Button_start_turn_grey()
         
         elif message_type == "log":
-            self.Frame_log_add(args)
-    
+            self.Frame_log_add(*args)
+
+        elif message_type == "live_status":
+            self.Frame_live_status_Label_text_change_set(args[0], args[1])
     
     # 实时运行状态
     def Frame_live_status_Label_text_change_f(self):
@@ -573,7 +585,12 @@ class MainWindow(ctk.CTk):
         
     # 运行日志
     def Frame_log_add(self, str_event: str, tag: str = None):
-        """在日志区添加事件（会自动读取并添加时间戳）"""
+        """
+        在日志区添加事件（会自动读取并添加时间戳）
+        参数：
+            str_event：日志字符串
+            tag：颜色标签（目前有："red"/"green"/"blue"）
+        """
         t = datetime.now()
         str_t = t.strftime("[%Y-%m-%d %H:%M:%S.%f] ")
         self.Frame_log_Textbox.configure(state="normal")
@@ -582,21 +599,3 @@ class MainWindow(ctk.CTk):
         self.Frame_log_Textbox.see("end")
         self.Frame_log_Textbox.configure(state="disabled")
 
-"""
-------------------------------------------------------------------
-| 科技助理生产三步走：
-| ⭐️开始前请点击此处详细阅读程序说明
-|
-| step1：选取区域 [按钮“截取投屏区域”]  当前识别范围：左上坐标：(x,y)；右上坐标：(x,y)
-| 
-| step2：设定运行参数：[按钮“点击进行参数设定”]
-| 
-| step3：开始运行！[按钮“开始运行”]
-|           实时状态检测：（这下面到时候会显示当前的运行状态，比如各种作物、产物的实时储量等等）
-|
-| ----------------------------------------------
-| 运行日志：
-|
-|
-------------------------------------------------------------------------------
-"""

@@ -1,7 +1,7 @@
 """
 生成全新的“模版图特征点、描述符”的 .pkl（python 对象序列化）文件
 不同图片分属在不同键下，每个图片用一个元组描述
-注：由于 cv2.KeyPoint 对象无法序列化，将其手动拆成 7 元元组进行储存
+注：只存储描述符 des 和坐标 pts（纯 NumPy 数组）而抛弃 kp，无需序列化 cv2.KeyPoint 对象
 """
 
 
@@ -17,11 +17,15 @@ from core import recognition as cv
 
 
 def get_feature(file):
-    """返回图像文件 file 的 (kp, des) 元组"""
+    """返回图像文件 file 的 (kp, des, pts, w, h) 元组"""
     picture = cv2.imread(file, cv2.IMREAD_GRAYSCALE)
-    
     sift = cv2.SIFT_create()
-    return sift.detectAndCompute(picture, None)
+    
+    kp, des = sift.detectAndCompute(picture, None)
+    h, w = picture.shape[:2]  # 切片，仅保留元组的前两位
+    pts = np.float32([k.pt for k in kp])  # 提取关键点坐标数组
+    return (des, pts, w, h)
+
 
 
 x = {
@@ -35,29 +39,16 @@ x = {
 # 遍历 others
 for path in pathlib.Path("codes/core/pictures/others").glob("*.png"):
     print(str(path))
-    kp, des = get_feature(str(path))
-    
-    # 手动拆解出每个 cv2.KeyPoint 的 7 个属性，组成元组，重构 kp 列表
-    kp_new = []
-    for p in kp:
-        kp_new.append(
-            [
-                p.pt,
-                p.size,
-                p.angle,
-                p.response,
-                p.octave,
-                p.class_id
-            ]
-        )
-    
-    x["others"][path.stem] = (kp_new, des)
+    des, pts, w, h = get_feature(str(path))
+    x["others"][path.stem] = (des, pts, w, h, 1.0)
+
+# 遍历 warehouse
+for path in pathlib.Path("codes/core/pictures/warehouse").glob("*.png"):
+    print(str(path))
+    des, pts, w, h = get_feature(str(path))
+    x["warehouse"][path.stem] = (des, pts, w, h, 1.0)
 
 
 
-
-
-with open("codes/_test_调试数据暂存/pictures_all.pkl", "wb") as f:
+with open("codes/core/pictures/pictures_all.pkl", "wb") as f:
     pickle.dump(x, f)
-
-
